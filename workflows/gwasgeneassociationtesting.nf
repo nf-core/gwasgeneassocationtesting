@@ -266,7 +266,7 @@ workflow GWASGENEASSOCIATIONTESTING {
             newLine:  true
         )
 
-    def ch_summary_params   = paramsSummaryMap(workflow, parameters_schema: "nextflow_schema.json")
+    def ch_summary_params   = paramsSummaryMap(parameters_schema: "nextflow_schema.json")
     def ch_workflow_summary = channel.value(paramsSummaryMultiqc(ch_summary_params))
 
     def ch_multiqc_custom_methods_description = multiqc_methods_description
