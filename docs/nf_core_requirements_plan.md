@@ -84,14 +84,15 @@ own scripts MUST carry a licence header matching the pipeline.
 
 ### Tests and test data
 
-- `conf/test.config` and `assets/samplesheet_test.csv` use only `/nfs/data/...` paths. The test needs about 6 GB
+- ~~`conf/test.config` and `assets/samplesheet_test.csv` use only `/nfs/data/...` paths. The test needs about 6 GB
   (`EUR.bed` 3.2 GB, GENCODE GTF 1.2 GB, `EUR.bim` 0.85 GB, GTEx lookup 0.8 GB); four files exceed GitHub's 100 MB
-  limit. The test cannot run on GitHub Actions or AWS.
-- `conf/test.config` raises the limits to 8 CPU / 72 GB / 4 h; the GitHub runners have 4 CPUs.
+  limit. The test cannot run on GitHub Actions or AWS.~~ Done (2026-12-26): every input is from nf-core/test-datasets (about 28 MB).
+- ~~`conf/test.config` raises the limits to 8 CPU / 72 GB / 4 h; the GitHub runners have 4 CPUs.~~ Done (2026-12-26): 4 CPU / 15 GB / 1 h.
 - `conf/test_full.config` still points at the template's viralrecon data, so the required AWS `test_full` cannot run.
   `README.md` mentions `assets/samplesheet_test_full.csv`, which no longer exists.
-- The test-datasets branch `gwasgeneassociationtesting` holds only the repository skeleton; provenance and licences
-  of the test data (AFib GWAS, GTEx v8, GSE86189 Hi-C, 1000 Genomes, GENCODE) are not documented.
+- ~~The test-datasets branch `gwasgeneassociationtesting` holds only the repository skeleton; provenance and licences
+  of the test data (AFib GWAS, GTEx v8, GSE86189 Hi-C, 1000 Genomes, GENCODE) are not documented.~~ Done (2026-12-26):
+  nf-core/test-datasets#2456 added the data, the scripts that made it and a README with every source.
 - `tests/nextflow.config` switches on micromamba for the exbio cluster; CI installs miniconda instead.
 - ~~`bfileTrio()` finds the panel with a glob in `--bfile_dir`, which does not work with remote URLs.~~ Done (2026-12-25): `--bfile_prefix` takes the trio directly, also as URLs.
 - Snapshot: no task count (`workflow.trace.succeeded().size()`), `assert workflow.success` sits outside `assertAll`,
@@ -163,11 +164,11 @@ pinned tags on the containers that exist, one output channel per file type, stru
 
 ### Phase 3: test data and CI (about 4–6 days)
 
-- [ ] Build a tiny test set from one 2–3 Mb region (panel, GTF, GWAS, eQTL, Hi-C, expression; about 5–8 MB, every
-      file well below 100 MB), extending `make_test_data.py`
-- [ ] Upload it to the `gwasgeneassociationtesting` branch of nf-core/test-datasets, with a README on source,
-      generation and licence of each file
-- [ ] `conf/test.config` and the test samplesheet: URLs via `params.pipelines_testdata_base_path`; limits 4 CPU / 15 GB / 1 h
+- [x] Build a tiny test set (panel, GTF, GWAS, eQTL, Hi-C, expression; every file well below 100 MB) with
+      `make_test_data.py`: 100 sampled genes, about 28 MB
+- [x] Upload it to the `gwasgeneassociationtesting` branch of nf-core/test-datasets, with a README on source,
+      generation and licence of each file (nf-core/test-datasets#2456)
+- [x] `conf/test.config` and the test samplesheet: URLs via `params.pipelines_testdata_base_path`; limits 4 CPU / 15 GB / 1 h
 - [x] Take the PLINK panel as a prefix or three files instead of a folder glob, so remote URLs work
 - [ ] Stable snapshot: deterministic pickles, no compiled PascalX files, task count, `workflow.success` inside `assertAll`
 - [ ] `conf/test_full.config` with public full-size data and a `samplesheet_test_full.csv`; run the AWS full test

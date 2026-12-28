@@ -108,10 +108,11 @@ atrial_fibrillation,/data/afib.tbl,1030836,10000,10000,/data/Brain.signif_varian
 | `tom_threshold` | no | | Minimum topological overlap for a co-expressed pair (default 0.15) |
 | `tom_beta` | no | | WGCNA soft-thresholding power; chosen automatically when empty |
 
-Ready-made examples: [`assets/samplesheet_test.csv`](assets/samplesheet_test.csv) (AFib SNPs of 100 sampled
-genes; one row with positional 10 kb, eQTL, Hi-C and TOM; used by `-profile test`) and
-[`assets/samplesheet_test_full.csv`](assets/samplesheet_test_full.csv) (100, 1,000 and 10,000 genes, each with 0 kb and 10 kb; `-profile test_full`).
-The GWAS subsets are made by `make_test_data.py` in `/nfs/data/DyHealthNet/gwasgeneassociationtesting/test_data/`.
+Ready-made example: [`assets/samplesheet_test.csv`](assets/samplesheet_test.csv), used by `-profile test`: AFib
+SNPs of 100 sampled genes, one row with positional 10 kb, eQTL, Hi-C and TOM merged and one positional-only row.
+Its files are on the `gwasgeneassociationtesting` branch of
+[nf-core/test-datasets](https://github.com/nf-core/test-datasets/tree/gwasgeneassociationtesting), whose README
+describes their sources and how they were made.
 
 ### SNP-to-gene mapping strategies
 

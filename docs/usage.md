@@ -36,7 +36,7 @@ Further pages:
 |---|---|---|
 | Samplesheet | `--input` | See below. |
 | Output directory | `--outdir` | |
-| Reference panel (PLINK) | `--bfile_prefix` | The panel's path without extension, e.g. `/data/1000G/EUR` for `EUR.bed/.bim/.fam` (a URL works too; a trailing `.bed` is accepted). Its `.bim` gives the SNP ids and alleles of the reference: every GWAS and eQTL variant is matched against it. The `.bed/.bim/.fam` trio gives the LD for MAGMA, PascalX, mBAT-combo and VEGAS2. Its SNP ids must be unique: MBAT_COMBO_GWAS_CONVERTER / MBAT_COMBO stop on an id that names two variants. Replaces `--bfile_dir` (until 2026-12-25 a folder with exactly one trio; the parameter now stops the run with a message). |
+| Reference panel (PLINK) | `--bfile_prefix` | The panel's path without extension, e.g. `/data/1000G/EUR` for `EUR.bed/.bim/.fam` (a URL works too, as in `-profile test`; a trailing `.bed` is accepted). Its `.bim` gives the SNP ids and alleles of the reference: every GWAS and eQTL variant is matched against it. The `.bed/.bim/.fam` trio gives the LD for MAGMA, PascalX, mBAT-combo and VEGAS2. Its SNP ids must be unique: MBAT_COMBO_GWAS_CONVERTER / MBAT_COMBO stop on an id that names two variants. Replaces `--bfile_dir` (until 2026-12-25 a folder with exactly one trio; the parameter now stops the run with a message). |
 | Gene annotation (GTF) | `--gtf_file` | GENCODE v19 (hg19). The pipeline builds `gene_annotation.tsv` from it (autosomes only). |
 | A gene-scoring method | `--run_magma` (on by default) | At least one method must be on. |
 | MAGMA binary | `bin/magma` on `PATH` | MAGMA is licensed and not in a container. It is also needed for meta rows when `--run_magma false`. |
