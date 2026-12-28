@@ -454,7 +454,7 @@ workflow PARSE_SAMPLESHEET {
 //
 // Checks across parameters, before the workflow starts. Types, enums (--pascalx_mode) and
 // patterns (--baseline_methods) are checked by the schema; input files where the workflow
-// loads them (file(..., checkIfExists: true), bfileTrio() for --bfile_dir, only when needed)
+// loads them (file(..., checkIfExists: true), bfileTrio() for --bfile_prefix, only when needed)
 //
 def validateInputParameters() {
     // Replaced by the samplesheet column score_genes (2026-12-01), so each row can have its own list
@@ -462,9 +462,15 @@ def validateInputParameters() {
         error("FATAL: --score_genes was replaced by the samplesheet column 'score_genes' (one gene list " +
               "per row). Move the path into that column of every row it applies to.")
     }
-    // Every samplesheet row needs a SNP-to-gene mapping: panel SNPs (.bim) and genes (GTF)
-    if (!params.bim_file || !params.gtf_file) {
-        error("FATAL: Both --bim_file and --gtf_file must be provided for the SNP-to-gene mapping.")
+    // Replaced by --bfile_prefix (2026-12-25), which names the panel's files directly
+    if (params.containsKey('bfile_dir') && params.bfile_dir) {
+        error("FATAL: --bfile_dir was replaced by --bfile_prefix. Give the panel's path without extension, " +
+              "e.g. --bfile_prefix ${params.bfile_dir}/EUR for ${params.bfile_dir}/EUR.bed/.bim/.fam.")
+    }
+    // Every samplesheet row needs a SNP-to-gene mapping: panel SNPs (.bim, by default
+    // <bfile_prefix>.bim) and genes (GTF)
+    if (!(params.bim_file || params.bfile_prefix) || !params.gtf_file) {
+        error("FATAL: --bfile_prefix (or --bim_file) and --gtf_file must be provided for the SNP-to-gene mapping.")
     }
     // fastBAT and mBAT are parts of mBAT-combo
     def run_mbat_task = params.run_mbat_combo || params.run_fastbat || params.run_mbat

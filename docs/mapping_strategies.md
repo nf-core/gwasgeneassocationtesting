@@ -23,14 +23,14 @@ A mapping decides **which SNPs belong to a gene**. How a gene's SNPs are then tu
 
 | Strategy | Switched on by | Required in addition | What it does |
 |---|---|---|---|
-| Positional | `pos_window_up`, `pos_window_down` (bp) | `--bim_file`, `--gtf_file` | SNPs within a window around the gene body |
+| Positional | `pos_window_up`, `pos_window_down` (bp) | `--bfile_prefix` (its `.bim`), `--gtf_file` | SNPs within a window around the gene body |
 | eQTL | `eqtl_tissue_file` | `--gene_id_col`, `--var_id_col` (column indexes of the eQTL file); `--gtex_lookup_table` for GTEx v8 (hg38) | SNPs that are eQTLs of the gene |
-| Hi-C | `hic_path` (`.bedpe`) | `--bim_file`, `--gtf_file`; `hic_*_col` (defaults are the bedpe columns 0–5) | SNPs in a region that is in contact with the gene region |
+| Hi-C | `hic_path` (`.bedpe`) | `--bfile_prefix` (its `.bim`), `--gtf_file`; `hic_*_col` (defaults are the bedpe columns 0–5) | SNPs in a region that is in contact with the gene region |
 | TOM (nMAGMA) | `tom_expression_file` **or** `tom_pairs_file` | **`eqtl_tissue_file` in the same row** | eQTL SNPs passed on between strongly co-expressed genes |
 
 The pipeline stops early with a `FATAL` message when:
 
-- `--bim_file` or `--gtf_file` is missing;
+- `--bfile_prefix` (or `--bim_file`) or `--gtf_file` is missing;
 - a TOM row has no eQTL file;
 - a row sets both `tom_expression_file` and `tom_pairs_file`.
 

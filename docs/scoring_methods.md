@@ -14,10 +14,10 @@ Legend used in this file:
 
 | Method | Switch (default) | Statistic | GWAS input | LD from |
 |---|---|---|---|---|
-| MAGMA | `--run_magma` (**on**) | PC regression, SNP-wise mean | SNP + P (MAGMA_PASCALX_BASELINE_GWAS_CONVERTER) | PLINK panel (`bfile_dir`) |
+| MAGMA | `--run_magma` (**on**) | PC regression, SNP-wise mean | SNP + P (MAGMA_PASCALX_BASELINE_GWAS_CONVERTER) | PLINK panel (`bfile_prefix`) |
 | Baselines | `--baseline_methods` (**off**) | sum of χ², Fisher, Šidák min-p, mean p (tail-stable formulas since 2026-11-16, see [validation.md](validation.md#code-review-2026-11-step-1-2026-11-16)) | SNP + P (same converter) | none (SNPs treated as independent) |
-| PascalX | `--run_pascalx` (**off**) | weighted χ² sum, weights from LD eigenvalues | SNP + P (same converter) | PascalX panel built from `bfile_dir` |
-| mBAT-combo | `--run_mbat_combo` (**off**) | ACAT(P_fastBAT, P_mBAT) | raw GWAS with beta/SE | PLINK panel (`bfile_dir`) |
+| PascalX | `--run_pascalx` (**off**) | weighted χ² sum, weights from LD eigenvalues | SNP + P (same converter) | PascalX panel built from `bfile_prefix` |
+| mBAT-combo | `--run_mbat_combo` (**off**) | ACAT(P_fastBAT, P_mBAT) | raw GWAS with beta/SE | PLINK panel (`bfile_prefix`) |
 | fastBAT | `--run_fastbat` (**off**) | sum of the SNP χ², null distribution from the LD eigenvalues (LD pruned at r² > 0.9), exact p value | as mBAT-combo | as mBAT-combo |
 | mBAT | `--run_mbat` (**off**) | z-scores projected on the top LD principal components (90 % of the variance), χ² with k df | as mBAT-combo | as mBAT-combo |
 
@@ -50,10 +50,10 @@ flowchart LR
 
 | Method | Required | Notes |
 |---|---|---|
-| MAGMA | Licensed binary `bin/magma` on `PATH`; PLINK panel `--bfile_dir` | MAGMA cannot go into a container, so `container = null` is set for MAGMA and GENE_META. **MAGMA is also required for meta rows** (several GWAS in one row), even when `--run_magma false`, because GENE_META uses `magma --meta`. |
+| MAGMA | Licensed binary `bin/magma` on `PATH`; PLINK panel `--bfile_prefix` | MAGMA cannot go into a container, so `container = null` is set for MAGMA and GENE_META. **MAGMA is also required for meta rows** (several GWAS in one row), even when `--run_magma false`, because GENE_META uses `magma --meta`. |
 | Baselines | – | `--baseline_methods 'meanchi2,fisher,minp'`. Each method runs as its own tool (`baseline-<method>`). |
-| PascalX | `--bfile_dir` | Nothing to install by hand. PASCALX_COMPILE builds the bundled PascalX v0.0.5 (`assets/pascalx-79ecec6.tar.gz`) in the module's conda environment. It applies the patch for non-rsID SNP ids along the way, because without it PascalX imports 0 SNPs. The panel is converted once (PASCALX_REFPANEL_CONVERTER) or reused from `--pascalx_refpanel_dir`. `docs/pascalx_env_setup.sh` is only the old manual route. |
-| mBAT-combo, fastBAT, mBAT | Raw GWAS with effect allele, other allele, beta (or OR) and SE; Python (numpy, scipy, pandas; module conda environments); `--bfile_dir` | Columns are found by header name. `ma_*_col` are only fallbacks for headers that are not recognised, and they apply to every GWAS in the run. A missing allele frequency is taken from the panel. Since 2026-11-14 neither GCTA nor PLINK is needed. |
+| PascalX | `--bfile_prefix` | Nothing to install by hand. PASCALX_COMPILE builds the bundled PascalX v0.0.5 (`assets/pascalx-79ecec6.tar.gz`) in the module's conda environment. It applies the patch for non-rsID SNP ids along the way, because without it PascalX imports 0 SNPs. The panel is converted once (PASCALX_REFPANEL_CONVERTER) or reused from `--pascalx_refpanel_dir`. `docs/pascalx_env_setup.sh` is only the old manual route. |
+| mBAT-combo, fastBAT, mBAT | Raw GWAS with effect allele, other allele, beta (or OR) and SE; Python (numpy, scipy, pandas; module conda environments); `--bfile_prefix` | Columns are found by header name. `ma_*_col` are only fallbacks for headers that are not recognised, and they apply to every GWAS in the run. A missing allele frequency is taken from the panel. Since 2026-11-14 neither GCTA nor PLINK is needed. |
 
 ## Parameters and recommendations
 

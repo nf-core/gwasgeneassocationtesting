@@ -36,9 +36,8 @@ Further pages:
 |---|---|---|
 | Samplesheet | `--input` | See below. |
 | Output directory | `--outdir` | |
-| Reference panel (BIM) | `--bim_file` | SNP ids and alleles of the reference. Every GWAS and eQTL variant is matched against it. |
+| Reference panel (PLINK) | `--bfile_prefix` | The panel's path without extension, e.g. `/data/1000G/EUR` for `EUR.bed/.bim/.fam` (a URL works too; a trailing `.bed` is accepted). Its `.bim` gives the SNP ids and alleles of the reference: every GWAS and eQTL variant is matched against it. The `.bed/.bim/.fam` trio gives the LD for MAGMA, PascalX, mBAT-combo and VEGAS2. Its SNP ids must be unique: MBAT_COMBO_GWAS_CONVERTER / MBAT_COMBO stop on an id that names two variants. Replaces `--bfile_dir` (until 2026-12-25 a folder with exactly one trio; the parameter now stops the run with a message). |
 | Gene annotation (GTF) | `--gtf_file` | GENCODE v19 (hg19). The pipeline builds `gene_annotation.tsv` from it (autosomes only). |
-| PLINK panel | `--bfile_dir` | Exactly **one** `<prefix>.bed/.bim/.fam` trio for the LD of MAGMA, PascalX and mBAT. Other `.bed/.bim/.fam` files in the folder stop the run (before 2026-11-16 each tool took "the first" file on its own). Its SNP ids must be unique: MBAT_COMBO_GWAS_CONVERTER / MBAT_COMBO stop on an id that names two variants. |
 | A gene-scoring method | `--run_magma` (on by default) | At least one method must be on. |
 | MAGMA binary | `bin/magma` on `PATH` | MAGMA is licensed and not in a container. It is also needed for meta rows when `--run_magma false`. |
 
@@ -112,7 +111,7 @@ atrial_fibrillation_eqtl_tom,/data/afib.tbl,1030836,0,0,/data/Brain_Cortex.v8.si
 | `tom_beta` | no | WGCNA power; chosen automatically when empty. |
 | `score_genes` | no | Gene list of the row: only these genes are scored. Text file, one Ensembl gene ID per line (version suffix ignored, `#` lines skipped). The mappings still use the full GTF, so eQTL, Hi-C and TOM links of these genes are complete; the filter is applied when the mappings are merged (MAGMA, baselines, mBAT-combo) and to the gene lists of PascalX and VEGAS2. Rows that differ only in the list are separate mappings (own `merge_` id; the report adds the list name to their label). The test profiles use it to score only the genes their GWAS was sampled from (`genes100.txt`, `genes1000.txt`, `genes10000.txt`). Before 2026-12-01 this was the run-wide parameter `--score_genes`. |
 
-GWAS and eQTL variants are matched to the panel (`--bim_file`) by chromosome, position and allele pair, so the allele order in the input files does not matter.
+GWAS and eQTL variants are matched to the panel (`<bfile_prefix>.bim`, or `--bim_file`) by chromosome, position and allele pair, so the allele order in the input files does not matter.
 
 ### Samplesheet check
 

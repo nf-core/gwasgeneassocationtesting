@@ -46,7 +46,7 @@ licence and container questions are settled.
 | Identity and branding | MUST | ❌ (expected) | the repository is `DyHealthNet/nf-core-gwasgeneassocationtesting`. Development MUST move to the nf-core GitHub organisation; personal or institutional repositories then show as forks of it. |
 | Workflow specificity | MUST | ? | a `gwasgeneassociationtesting` branch exists on nf-core/test-datasets, which suggests an accepted proposal; to be confirmed. The scope has to stay clearly separate from nf-core/gwas (running the association study itself). |
 | Standardised parameters | SHOULD | ~ | `--input` and `--outdir` follow the convention. `--gtf_file` differs from the common `--gtf`; `normalize_max_workers` and `norm_pval_col` are names left over from the removed NORMALIZE module. |
-| Minimum inputs | SHOULD | ~ | `--bim_file` is required next to `--bfile_dir`, although the panel folder already contains the `.bim` |
+| Minimum inputs | SHOULD | ~ | ~~`--bim_file` is required next to `--bfile_dir`, although the panel folder already contains the `.bim`~~ Done (2026-12-25): `--bfile_dir` replaced by `--bfile_prefix`, `--bim_file` defaults to `<prefix>.bim` |
 | Keywords (GitHub topics) | SHOULD | ? | can only be set on the nf-core repository |
 
 ### Lint result
@@ -93,7 +93,7 @@ own scripts MUST carry a licence header matching the pipeline.
 - The test-datasets branch `gwasgeneassociationtesting` holds only the repository skeleton; provenance and licences
   of the test data (AFib GWAS, GTEx v8, GSE86189 Hi-C, 1000 Genomes, GENCODE) are not documented.
 - `tests/nextflow.config` switches on micromamba for the exbio cluster; CI installs miniconda instead.
-- `bfileTrio()` finds the panel with a glob in `--bfile_dir`, which does not work with remote URLs.
+- ~~`bfileTrio()` finds the panel with a glob in `--bfile_dir`, which does not work with remote URLs.~~ Done (2026-12-25): `--bfile_prefix` takes the trio directly, also as URLs.
 - Snapshot: no task count (`workflow.trace.succeeded().size()`), `assert workflow.success` sits outside `assertAll`,
   and the md5s of the compiled PascalX libraries will differ between Docker, Singularity and conda.
 - Only one test scenario. Untested: meta-analysis rows (GENE_META), PascalX `native` mode, `tom_pairs_file`,
@@ -168,7 +168,7 @@ pinned tags on the containers that exist, one output channel per file type, stru
 - [ ] Upload it to the `gwasgeneassociationtesting` branch of nf-core/test-datasets, with a README on source,
       generation and licence of each file
 - [ ] `conf/test.config` and the test samplesheet: URLs via `params.pipelines_testdata_base_path`; limits 4 CPU / 15 GB / 1 h
-- [ ] Take the PLINK panel as a prefix or three files instead of a folder glob, so remote URLs work
+- [x] Take the PLINK panel as a prefix or three files instead of a folder glob, so remote URLs work
 - [ ] Stable snapshot: deterministic pickles, no compiled PascalX files, task count, `workflow.success` inside `assertAll`
 - [ ] `conf/test_full.config` with public full-size data and a `samplesheet_test_full.csv`; run the AWS full test
 

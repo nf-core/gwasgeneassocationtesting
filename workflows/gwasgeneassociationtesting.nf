@@ -47,7 +47,8 @@ workflow GWASGENEASSOCIATIONTESTING {
     // parameters: validateInputParameters() (utils_nfcore_..._pipeline)
     // =========================================================================
 
-    def bim_file = file(params.bim_file, checkIfExists: true)
+    // --bim_file defaults to the panel's <prefix>.bim
+    def bim_file = file(params.bim_file ?: "${bfilePrefix(params.bfile_prefix)}.bim", checkIfExists: true)
     def gtf_file = file(params.gtf_file, checkIfExists: true)
     // GTEx v8 is hg38, the lookup table maps it to hg19
     def gtex_lookup = params.gtex_lookup_table ? file(params.gtex_lookup_table, checkIfExists: true) : []
@@ -57,7 +58,7 @@ workflow GWASGENEASSOCIATIONTESTING {
     // One PLINK panel for MAGMA, PascalX, mBAT-combo and VEGAS2, checked once
     def needs_bfile = params.run_magma || run_mbat_task || params.run_vegas2 ||
                       (params.run_pascalx && !params.pascalx_refpanel_dir)
-    def bfile_trio  = needs_bfile ? bfileTrio(params.bfile_dir) : []
+    def bfile_trio  = needs_bfile ? bfileTrio(params.bfile_prefix) : []
 
     // =========================================================================
     // 1. SAMPLESHEET -> ANALYSES (PARSE_SAMPLESHEET in
@@ -301,21 +302,19 @@ workflow GWASGENEASSOCIATIONTESTING {
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 */
 
-// The one complete .bed/.bim/.fam trio in dir; several panels or a lone file stop the run,
-// since each tool would otherwise pick "the first" file on its own
-def bfileTrio(dir) {
-    if (!dir) {
-        error "FATAL: --bfile_dir (PLINK reference panel) is required for MAGMA, mBAT-combo, VEGAS2 and " +
+// --bfile_prefix without a trailing .bed/.bim/.fam, so .../EUR and .../EUR.bed name the same panel
+def bfilePrefix(prefix) {
+    return prefix.toString().replaceAll(/\.(bed|bim|fam)$/, '')
+}
+
+// The PLINK panel --bfile_prefix as [ <prefix>.bed, <prefix>.bim, <prefix>.fam ]. The files are
+// named directly (no folder listing), so the prefix can also be a URL (nf-core/test-datasets)
+def bfileTrio(prefix) {
+    if (!prefix) {
+        error "FATAL: --bfile_prefix (PLINK reference panel) is required for MAGMA, mBAT-combo, VEGAS2 and " +
               "PascalX without --pascalx_refpanel_dir."
     }
-    def panel_files = ["bed", "bim", "fam"].collectMany { ext -> files("${dir}/*.${ext}") }
-    def by_prefix = panel_files.groupBy { f -> f.baseName }
-    def complete  = by_prefix.findAll { _p, fs -> fs.collect { f -> f.extension }.toSet() == ['bed', 'bim', 'fam'].toSet() }
-    if (by_prefix.size() != 1 || complete.size() != 1) {
-        error "FATAL: --bfile_dir ${dir} must hold exactly one PLINK panel (<prefix>.bed/.bim/.fam); " +
-              "found: ${panel_files.collect { f -> f.name }.sort() ?: 'none'}. Move the other files elsewhere."
-    }
-    return complete.values().first().sort { f -> f.name }
+    return ["bed", "bim", "fam"].collect { ext -> file("${bfilePrefix(prefix)}.${ext}", checkIfExists: true) }
 }
 
 // params.baseline_methods (comma string) -> list. The values (METHODS in bin/mean_snp_pvalue.py)

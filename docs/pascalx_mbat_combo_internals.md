@@ -42,7 +42,7 @@ PascalX computes gene p-values by treating the set of SNP p-values inside a gene
 
 PascalX needs its own binary reference panel format — it cannot read PLINK `.bed` files directly.
 
-**Input:** the same EUR 1000 Genomes PLINK bfiles used by MAGMA (`bfile_dir`).
+**Input:** the same EUR 1000 Genomes PLINK bfiles used by MAGMA (`bfile_prefix`).
 
 **What happens:**
 1. PLINK recodes each autosome (chr 1–22) into transposed 1/2-coded genotypes: `EUR.chrN.tped`, then gzipped to `EUR.chrN.tped.gz`.

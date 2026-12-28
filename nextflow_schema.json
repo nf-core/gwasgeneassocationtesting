@@ -100,11 +100,17 @@
             "fa_icon": "fas fa-dna",
             "description": "Options specific to the GWAS gene association testing pipeline.",
             "properties": {
+                "bfile_prefix": {
+                    "type": "string",
+                    "description": "PLINK reference panel (e.g. 1000 Genomes EUR) as the path or URL prefix of <prefix>.bed/.bim/.fam, e.g. /data/1000G/EUR. Its .bim is used for the SNP-to-gene mapping, the panel for MAGMA, PascalX, mBAT-combo and VEGAS2.",
+                    "help_text": "The three files are <prefix>.bed, <prefix>.bim and <prefix>.fam. A prefix ending in .bed, .bim or .fam is accepted too. The files are named directly, not found in a folder, so the prefix can be a remote URL (e.g. nf-core/test-datasets). Replaces --bfile_dir.",
+                    "fa_icon": "fas fa-file"
+                },
                 "bim_file": {
                     "type": "string",
                     "format": "file-path",
                     "exists": true,
-                    "description": "Path to PLINK BIM file for the reference panel (e.g. 1000 Genomes EUR).",
+                    "description": "PLINK BIM file for the SNP-to-gene mapping. Defaults to <bfile_prefix>.bim; set it only to map against a different .bim.",
                     "fa_icon": "fas fa-file"
                 },
                 "gtf_file": {
@@ -113,12 +119,6 @@
                     "exists": true,
                     "description": "Path to GENCODE GTF gene annotation file.",
                     "fa_icon": "fas fa-file"
-                },
-                "bfile_dir": {
-                    "type": "string",
-                    "format": "directory-path",
-                    "description": "Directory with exactly one PLINK panel (<prefix>.bed/.bim/.fam) for MAGMA, PascalX and mBAT; other .bed/.bim/.fam files there stop the run.",
-                    "fa_icon": "fas fa-folder"
                 },
                 "normalize_max_workers": {
                     "type": "integer",
@@ -326,7 +326,7 @@
                 "run_mbat_combo": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Run the mBAT-combo gene-based association test (ACAT of fastBAT and mBAT, computed in bin/mbat_combo.py from the PLINK panel in bfile_dir).",
+                    "description": "Run the mBAT-combo gene-based association test (ACAT of fastBAT and mBAT, computed in bin/mbat_combo.py from the PLINK panel in bfile_prefix).",
                     "fa_icon": "fas fa-play"
                 },
                 "run_fastbat": {
@@ -344,7 +344,7 @@
                 "run_vegas2": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Run the VEGAS2 gene-based test (vegas2v2, simulation-based, LD from the PLINK panel in bfile_dir). Scores window-only samplesheet rows (no eQTL/Hi-C/TOM) with a symmetric window of pos_window_up bp; the raw vegas2v2 output is written to <outdir>/vegas2.",
+                    "description": "Run the VEGAS2 gene-based test (vegas2v2, simulation-based, LD from the PLINK panel in bfile_prefix). Scores window-only samplesheet rows (no eQTL/Hi-C/TOM) with a symmetric window of pos_window_up bp; the raw vegas2v2 output is written to <outdir>/vegas2.",
                     "fa_icon": "fas fa-play"
                 },
                 "baseline_methods": {
@@ -366,7 +366,7 @@
                 "pascalx_refpanel_dir": {
                     "type": "string",
                     "format": "directory-path",
-                    "description": "Directory with a prebuilt PascalX reference panel. Built from bfile_dir when unset.",
+                    "description": "Directory with a prebuilt PascalX reference panel. Built from the PLINK panel --bfile_prefix when unset.",
                     "fa_icon": "fas fa-folder-open",
                     "hidden": true
                 },

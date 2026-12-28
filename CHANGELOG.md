@@ -9,6 +9,8 @@ Initial release of nf-core/gwasgeneassociationtesting, created with the [nf-core
 
 ### `Added`
 
+- `--bfile_prefix`: the PLINK reference panel as `<prefix>.bed/.bim/.fam`. It replaces `--bfile_dir`, which listed a folder and so did not work with remote URLs. `--bim_file` defaults to `<bfile_prefix>.bim` and is only needed to map against a different `.bim`.
+
 ### `Fixed`
 
 ### `Dependencies`
