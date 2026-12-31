@@ -1,18 +1,17 @@
 %%metro title: nf-core/gwasgeneassociationtesting
 %%metro logo: nf-core-gwasgeneassociationtesting_logo_light.png | nf-core-gwasgeneassociationtesting_logo_dark.png
 %%metro style: dark
+%%metro line: baselines | Baselines (mean-chi2, Fisher, min-p, mean-p) | #2196F3
 %%metro line: magma | MAGMA | #4CAF50
-%%metro line: meanchi2 | Baseline mean-chi2 | #2196F3
-%%metro line: fisher | Baseline Fisher | #00BCD4
-%%metro line: minp | Baseline min-p (Sidak) | #9C27B0
-%%metro line: meanp | Baseline mean-p | #3F51B5
 %%metro line: pascalx | PascalX | #FF9800
+%%metro line: mbatcombo | mBAT-combo (fastBAT, mBAT) | #9C27B0
+%%metro line: vegas2 | VEGAS2 (positional windows only) | #E91E63
 %%metro legend: bl
 
 graph LR
     subgraph prep [Preprocessing]
         gwas[GWAS summary statistics]
-        normalize[Normalize]
+        harmonise[Harmonise GWAS]
     end
 
     subgraph mapping [SNP-to-gene mapping]
@@ -21,113 +20,91 @@ graph LR
         hic[Hi-C]
         tom[TOM co-expression]
         merge[Merge annotations]
+        vwindows[VEGAS2 gene windows]
     end
 
     subgraph scoring [Gene scoring]
+        baselines[Baselines]
         magma[MAGMA]
-        meanchi2[Mean-chi2]
-        fisher[Fisher]
-        minp[Min-p (Sidak)]
-        meanp[Mean-p]
         pascalx[PascalX]
+        mbatcombo[mBAT-combo]
+        vegas2[VEGAS2]
         genemeta[Gene meta-analysis]
     end
 
     subgraph report [Reporting]
-        multiqc[MultiQC]
         reportdata[Report data]
+        multiqc[MultiQC]
     end
 
     subgraph app [Interactive report]
         streamlit[Streamlit app]
     end
 
-    gwas -->|magma| normalize
-    normalize -->|magma| positional
-    positional -->|magma| merge
-    normalize -->|magma| eqtl
-    eqtl -->|magma| merge
-    normalize -->|magma| hic
-    hic -->|magma| merge
+    gwas -->|baselines| harmonise
+    harmonise -->|baselines| positional
+    harmonise -->|baselines| eqtl
+    harmonise -->|baselines| hic
+    eqtl -->|baselines| tom
+    positional -->|baselines| merge
+    eqtl -->|baselines| merge
+    hic -->|baselines| merge
+    tom -->|baselines| merge
+    merge -->|baselines| baselines
+    baselines -->|baselines| genemeta
+    genemeta -->|baselines| reportdata
+    reportdata -->|baselines| streamlit
+    genemeta -->|baselines| multiqc
+
+    gwas -->|magma| harmonise
+    harmonise -->|magma| positional
+    harmonise -->|magma| eqtl
+    harmonise -->|magma| hic
     eqtl -->|magma| tom
+    positional -->|magma| merge
+    eqtl -->|magma| merge
+    hic -->|magma| merge
     tom -->|magma| merge
     merge -->|magma| magma
     magma -->|magma| genemeta
-    genemeta -->|magma| multiqc
-    multiqc -->|magma| reportdata
+    genemeta -->|magma| reportdata
     reportdata -->|magma| streamlit
+    genemeta -->|magma| multiqc
 
-    gwas -->|meanchi2| normalize
-    normalize -->|meanchi2| positional
-    positional -->|meanchi2| merge
-    normalize -->|meanchi2| eqtl
-    eqtl -->|meanchi2| merge
-    normalize -->|meanchi2| hic
-    hic -->|meanchi2| merge
-    eqtl -->|meanchi2| tom
-    tom -->|meanchi2| merge
-    merge -->|meanchi2| meanchi2
-    meanchi2 -->|meanchi2| genemeta
-    genemeta -->|meanchi2| multiqc
-    multiqc -->|meanchi2| reportdata
-    reportdata -->|meanchi2| streamlit
-
-    gwas -->|fisher| normalize
-    normalize -->|fisher| positional
-    positional -->|fisher| merge
-    normalize -->|fisher| eqtl
-    eqtl -->|fisher| merge
-    normalize -->|fisher| hic
-    hic -->|fisher| merge
-    eqtl -->|fisher| tom
-    tom -->|fisher| merge
-    merge -->|fisher| fisher
-    fisher -->|fisher| genemeta
-    genemeta -->|fisher| multiqc
-    multiqc -->|fisher| reportdata
-    reportdata -->|fisher| streamlit
-
-    gwas -->|minp| normalize
-    normalize -->|minp| positional
-    positional -->|minp| merge
-    normalize -->|minp| eqtl
-    eqtl -->|minp| merge
-    normalize -->|minp| hic
-    hic -->|minp| merge
-    eqtl -->|minp| tom
-    tom -->|minp| merge
-    merge -->|minp| minp
-    minp -->|minp| genemeta
-    genemeta -->|minp| multiqc
-    multiqc -->|minp| reportdata
-    reportdata -->|minp| streamlit
-
-    gwas -->|meanp| normalize
-    normalize -->|meanp| positional
-    positional -->|meanp| merge
-    normalize -->|meanp| eqtl
-    eqtl -->|meanp| merge
-    normalize -->|meanp| hic
-    hic -->|meanp| merge
-    eqtl -->|meanp| tom
-    tom -->|meanp| merge
-    merge -->|meanp| meanp
-    meanp -->|meanp| genemeta
-    genemeta -->|meanp| multiqc
-    multiqc -->|meanp| reportdata
-    reportdata -->|meanp| streamlit
-
-    gwas -->|pascalx| normalize
-    normalize -->|pascalx| positional
-    positional -->|pascalx| merge
-    normalize -->|pascalx| eqtl
-    eqtl -->|pascalx| merge
-    normalize -->|pascalx| hic
-    hic -->|pascalx| merge
+    gwas -->|pascalx| harmonise
+    harmonise -->|pascalx| positional
+    harmonise -->|pascalx| eqtl
+    harmonise -->|pascalx| hic
     eqtl -->|pascalx| tom
+    positional -->|pascalx| merge
+    eqtl -->|pascalx| merge
+    hic -->|pascalx| merge
     tom -->|pascalx| merge
     merge -->|pascalx| pascalx
     pascalx -->|pascalx| genemeta
-    genemeta -->|pascalx| multiqc
-    multiqc -->|pascalx| reportdata
+    genemeta -->|pascalx| reportdata
     reportdata -->|pascalx| streamlit
+    genemeta -->|pascalx| multiqc
+
+    gwas -->|mbatcombo| harmonise
+    harmonise -->|mbatcombo| positional
+    harmonise -->|mbatcombo| eqtl
+    harmonise -->|mbatcombo| hic
+    eqtl -->|mbatcombo| tom
+    positional -->|mbatcombo| merge
+    eqtl -->|mbatcombo| merge
+    hic -->|mbatcombo| merge
+    tom -->|mbatcombo| merge
+    merge -->|mbatcombo| mbatcombo
+    mbatcombo -->|mbatcombo| genemeta
+    genemeta -->|mbatcombo| reportdata
+    reportdata -->|mbatcombo| streamlit
+    genemeta -->|mbatcombo| multiqc
+
+    gwas -->|vegas2| harmonise
+    harmonise -->|vegas2| vwindows
+    vwindows -->|vegas2| vegas2
+    vegas2 -->|vegas2| genemeta
+    genemeta -->|vegas2| reportdata
+    reportdata -->|vegas2| streamlit
+    genemeta -->|vegas2| multiqc

@@ -27,10 +27,16 @@ more mapping strategies, scores genes with one or more statistical methods, and
 compares those choices in an interactive Streamlit report (`report_app/`).
 
 The point of the pipeline is that **mapping strategy and scoring method are
-independent axes**: every scoring method consumes the same SNP-to-gene annotation and
-emits the same MAGMA `.genes.out` format, so any combination is directly comparable —
+independent axes**: every scoring method except VEGAS2 (which builds its own gene windows)
+consumes the same SNP-to-gene annotation, and all of them emit the same MAGMA `.genes.out`
+format, so any combination is directly comparable —
 and gene scores feed straight into downstream network analyses such as the
 [diseasemodulediscovery](https://github.com/nf-core/diseasemodulediscovery) pipeline.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/metro_map.png">
+  <img alt="nf-core/gwasgeneassociationtesting metro map" src="docs/images/metro_map_light.png">
+</picture>
 
 1. Harmonise GWAS summary statistics to a canonical `CHR:POS:REF:ALT`, p-value format
 2. Assign SNPs to genes with any combination of:
@@ -43,10 +49,11 @@ and gene scores feed straight into downstream network analyses such as the
    - [**MAGMA**](https://ctg.cncr.nl/software/magma) (PCA regression)
    - [**PascalX**](https://github.com/BergmannLab/PascalX) (LD-aware p-value aggregation, optionally GPU-accelerated)
    - **mBAT-combo** (ACAT of fastBAT and mBAT; Bakshi et al., Sci Rep 2016; Li et al., Am J Hum Genet 2023; own Python implementation on custom SNP sets), and fastBAT / mBAT on their own
+   - [**VEGAS2**](https://vegas2.qimrberghofer.edu.au) (sum of SNP χ² statistics with LD-aware simulations; positional-window rows only)
    - **SNP-p-value baselines** (mean-χ², Fisher, Šidák min-p, mean-p — several at once)
 5. Compare everything in the Streamlit report; a [MultiQC](http://multiqc.info/) report records software versions and parameters
 
-See [mapping strategies](docs/additional/mapping_strategies.md) and [scoring methods](docs/additional/scoring_methods.md)
+See [mapping strategies](https://github.com/nf-core/gwasgeneassociationtesting/blob/dev/docs/additional/mapping_strategies.md) and [scoring methods](https://github.com/nf-core/gwasgeneassociationtesting/blob/dev/docs/additional/scoring_methods.md)
 for the samplesheet columns, the co-expression network step, how to enable several
 baselines, and how to switch PascalX between its native window mode and the pipeline's
 mapping mode.
@@ -198,34 +205,15 @@ the result into different statistics, so each keeps its own native default:
 
 For the full picture — how each mapping works, the co-expression network step in detail,
 and the expression-matrix format — see
-**[mapping strategies](docs/additional/mapping_strategies.md)** and **[scoring methods](docs/additional/scoring_methods.md)**,
-plus the [usage documentation](docs/usage.md) and the
+**[mapping strategies](https://github.com/nf-core/gwasgeneassociationtesting/blob/dev/docs/additional/mapping_strategies.md)** and **[scoring methods](https://github.com/nf-core/gwasgeneassociationtesting/blob/dev/docs/additional/scoring_methods.md)**,
+plus the [usage documentation](https://nf-co.re/gwasgeneassociationtesting/usage) and the
 [parameter documentation](https://nf-co.re/gwasgeneassociationtesting/parameters).
 
 ## Pipeline output
 
-Results are written to `--outdir`, one subdirectory per step:
-
-| Directory | Contents |
-| --- | --- |
-| `snp2gene_positional/`, `snp2gene_eqtl/`, `snp2gene_hic/` | Per-strategy SNP-to-gene pickles + a manifest of the parameters behind each id; `snp2gene_hic/` also the Hi-C regions linked to each gene (`<id>.regions.tsv`) |
-| `snp2gene_tom_network/` | Co-expressed gene pairs (`<id>.signifgenepairs.txt`), the scale-free-topology fit table (`<id>.sft.tsv`, when beta is auto-selected) and `tom_manifest.csv` |
-| `snp2gene_tom/` | The propagated TOM annotation pickle (`tommap_<id>.pkl`) |
-| `snp2gene_merge/` | The merged `<mapping_id>.annot` per unique mapping combination, plus `merged_mappings_manifest.csv` linking each mapping id back to its component strategies |
-| `magma/`, `pascalx/`, `mean_snp_pvalue/`, `mbat_combo_output_converter/`, `vegas2_output_converter/` | Gene scores as `<tool>_<hash>.genes.out`, all in the MAGMA column layout (`GENE CHR START STOP NSNPS NPARAM N ZSTAT P`) |
-| `mbat_combo/`, `fastbat/`, `mbat/`, `vegas2/` | Original output of mBAT-combo / fastBAT / mBAT (`.gene.assoc.mbat`, `.gene_status.tsv`) and VEGAS2 |
-| `summaries/` | Per-result top-gene tables and headline statistics |
-| `pascalx_mbat_combo_report_mapping_converter/`, `report_gene_info/`, `pascalx_compile/` | Derived reference data (gene annotation, gene types and exons from the GTF; the compiled PascalX). The converted PascalX panel stays in `work/` and can be reused with `--pascalx_refpanel_dir` |
-| `report_data/` | Parquet bundle for the Streamlit report (`report_app/`) |
-| `multiqc/` | nf-core default MultiQC report (software versions, parameters, methods) |
-| `pipeline_info/` | Execution reports, software versions |
-
-Gene-score files share a `<hash>` across tools for the same (trait × mapping)
-combination, which is how the report lines results up.
-
-Because every method emits the same `.genes.out` format, the outputs feed directly into
-downstream gene-level analyses such as the
-[diseasemodulediscovery](https://github.com/nf-core/diseasemodulediscovery) pipeline.
+To see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/gwasgeneassociationtesting/results) tab on the nf-core website pipeline page.
+For more details about the output files and reports, please refer to the
+[output documentation](https://nf-co.re/gwasgeneassociationtesting/output).
 
 ## Credits
 
@@ -233,7 +221,7 @@ nf-core/gwasgeneassociationtesting was originally written by Lis Arend.
 
 We thank the following people for their extensive assistance in the development of this pipeline:
 
-<!-- TODO nf-core: If applicable, make list of people who have also contributed -->
+Leonard Sima, Jannik Geissner
 
 ## Contributions and Support
 
@@ -246,8 +234,6 @@ For further information or help, don't hesitate to get in touch on the [Slack `#
 <!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
 <!-- If you use nf-core/gwasgeneassociationtesting for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
 
-<!-- TODO nf-core: Add bibliography of tools and data used in your pipeline -->
-
 An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](CITATIONS.md) file.
 
 You can cite the `nf-core` publication as follows:
@@ -257,5 +243,3 @@ You can cite the `nf-core` publication as follows:
 > Philip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.
 >
 > _Nat Biotechnol._ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x).
-
-nextflow run . -profile conda,slurm --input assets/samplesheet_test.csv --outdir results -resume -c '/nfs/home/students/l.sima/code/nf-core-gwasgeneassociationtesting/custom_nextflow.config'
