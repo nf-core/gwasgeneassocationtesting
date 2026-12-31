@@ -23,10 +23,10 @@ The pipeline is meant to work with little effort. Every adjustable value has a s
 
 Further pages:
 
-- [mapping_strategies.md](mapping_strategies.md): the SNP-to-gene mappings;
-- [scoring_methods.md](scoring_methods.md): the gene-scoring methods;
-- [validation.md](validation.md): validation;
-- [resources_and_troubleshooting.md](resources_and_troubleshooting.md): resources and known problems.
+- [mapping_strategies.md](additional/mapping_strategies.md): the SNP-to-gene mappings;
+- [scoring_methods.md](additional/scoring_methods.md): the gene-scoring methods;
+- [validation.md](additional/validation.md): validation;
+- [resources_and_troubleshooting.md](additional/resources_and_troubleshooting.md): resources and known problems.
 
 ## Requirements
 
@@ -66,10 +66,10 @@ On the exbio cluster, `custom_nextflow.config` sets the reference paths. It also
 | Setting | Recommendation | Reason |
 |---|---|---|
 | Positional window | 0 kb / 0 kb | Standard for MAGMA and nMAGMA; larger windows bring in neighbouring signal |
-| `tom_beta` | leave empty (automatic); set it only where the pipeline stops | See [mapping_strategies.md](mapping_strategies.md#soft-thresholding-power-tom_beta) |
-| `--pascalx_mode` | `mapping` | The same SNP sets as MAGMA and mBAT, except SNPs on another chromosome than the gene (PascalX is cis only, [details](scoring_methods.md#which-genes-each-method-scores)) |
-| `--pascalx_maf` | 0.05 | Lower values make the scores unstable ([benchmark](scoring_methods.md#pascalx-maf-benchmark)) |
-| Comparing methods | on the gene intersection only | The methods score different genes ([details](scoring_methods.md#which-genes-each-method-scores)) |
+| `tom_beta` | leave empty (automatic); set it only where the pipeline stops | See [mapping_strategies.md](additional/mapping_strategies.md#soft-thresholding-power-tom_beta) |
+| `--pascalx_mode` | `mapping` | The same SNP sets as MAGMA and mBAT, except SNPs on another chromosome than the gene (PascalX is cis only, [details](additional/scoring_methods.md#which-genes-each-method-scores)) |
+| `--pascalx_maf` | 0.05 | Lower values make the scores unstable ([benchmark](additional/scoring_methods.md#pascalx-maf-benchmark)) |
+| Comparing methods | on the gene intersection only | The methods score different genes ([details](additional/scoring_methods.md#which-genes-each-method-scores)) |
 | Parameters | through `-params-file` | Booleans on the command line fail in nf-schema |
 
 ## Samplesheet input
@@ -103,7 +103,7 @@ atrial_fibrillation_eqtl_tom,/data/afib.tbl,1030836,0,0,/data/Brain_Cortex.v8.si
 | `eqtl_tissue_file` | no | Turns on **eQTL** mapping, e.g. GTEx `signif_variant_gene_pairs`. GTEx v8 needs `--gtex_lookup_table`. |
 | `eqtl_pval_thresh` / `eqtl_tss_thresh` | no | eQTL filters (p-value, distance to the TSS). The TSS filter uses the absolute distance, so it applies up- and downstream (since 2026-11-16; before, every upstream eQTL passed). |
 | `hic_path` | no | Turns on **Hi-C** mapping: chromatin contacts as `.bedpe`, `.bedpe.gz`, `.cool` or `.mcool` (other suffixes are rejected). |
-| `hic_max_interaction_distance`, `min_hic_score`, `hic_promoter_upstream`, `hic_promoter_downstream`, `hic_resolution` | no | Hi-C parameters. `hic_max_interaction_distance` limits the span of a contact (outer edge to outer edge, independent of the anchor order) and drops contacts between chromosomes; unset keeps all ([mapping_strategies.md](mapping_strategies.md#hi-c)). |
+| `hic_max_interaction_distance`, `min_hic_score`, `hic_promoter_upstream`, `hic_promoter_downstream`, `hic_resolution` | no | Hi-C parameters. `hic_max_interaction_distance` limits the span of a contact (outer edge to outer edge, independent of the anchor order) and drops contacts between chromosomes; unset keeps all ([mapping_strategies.md](additional/mapping_strategies.md#hi-c)). |
 | `hic_anchor` | no | `promoter` (default, 2 kb upstream of each TSS), `exon` or `both` (as in H-MAGMA). Empty rows use `--hic_anchor`. Rows that differ only here are separate mappings and can be compared in one run (`assets/samplesheet_hic_anchor.csv`). |
 | `tom_expression_file` | no | Turns on the **TOM / nMAGMA** mapping: an expression matrix (genes × samples, all genes). **Requires `eqtl_tissue_file`.** |
 | `tom_pairs_file` | no | A finished co-expression network instead of `tom_expression_file` (`gene1_name`, `gene2_name`, `tom_val`). |

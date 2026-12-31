@@ -12,7 +12,7 @@ SNPs. This script scores arbitrary SNP sets from one LD matrix per set:
                eigenvalues tied at the cut are kept together (--eigen-tie-tol)
   P_mBATcombo  ACAT (equal weights) of P_fastBAT and P_mBAT
 Written from the papers and black-box tests of the GCTA binaries, no GCTA code.
-Details and validation: docs/pascalx_mbat_combo_internals.md, docs/validation.md.
+Details and validation: docs/additional/pascalx_mbat_combo_internals.md, docs/additional/validation.md.
 """
 import os
 
@@ -101,7 +101,7 @@ def fastbat_prune(x, setpos, r2_cut, block=256):
     position of each row in the set as listed. A pair with r^2 > r2_cut drops one SNP:
     SNPs are ranked by their number of such partners in the set (fewest first, ties in
     set order) and of each pair the later-ranked SNP is dropped. This reproduces GCTA
-    fastBAT on single sets (black-box tests, docs/validation.md). Returns a keep mask.
+    fastBAT on single sets (black-box tests, docs/additional/validation.md). Returns a keep mask.
     Two passes over the correlation blocks (partner counts, then drops): memory stays
     O(block x n) even when most pairs are in LD"""
     n = len(x)
@@ -153,7 +153,7 @@ def wchisq_sf(lam, x, h=0.15, gamma=0.5, tol=1e-18, max_u=400.0):
     cumulant generating function, which opens to the right around the branch cuts;
     the trapezoid rule converges geometrically there, and the factor exp(K(c) - c x)
     is taken out; on the test bank (1-3,000 eigenvalues, p down to 1e-300, 50-digit
-    mpmath references, docs/validation.md) the relative error was <= 3e-13."""
+    mpmath references, docs/additional/validation.md) the relative error was <= 3e-13."""
     lam = np.asarray(lam, dtype=float)
     lam = lam[lam > 0]
     if not x > 0 or len(lam) == 0:

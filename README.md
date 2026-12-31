@@ -46,7 +46,7 @@ and gene scores feed straight into downstream network analyses such as the
    - **SNP-p-value baselines** (mean-χ², Fisher, Šidák min-p, mean-p — several at once)
 5. Compare everything in the Streamlit report; a [MultiQC](http://multiqc.info/) report records software versions and parameters
 
-See [mapping strategies](docs/mapping_strategies.md) and [scoring methods](docs/scoring_methods.md)
+See [mapping strategies](docs/additional/mapping_strategies.md) and [scoring methods](docs/additional/scoring_methods.md)
 for the samplesheet columns, the co-expression network step, how to enable several
 baselines, and how to switch PascalX between its native window mode and the pipeline's
 mapping mode.
@@ -198,7 +198,7 @@ the result into different statistics, so each keeps its own native default:
 
 For the full picture — how each mapping works, the co-expression network step in detail,
 and the expression-matrix format — see
-**[mapping strategies](docs/mapping_strategies.md)** and **[scoring methods](docs/scoring_methods.md)**,
+**[mapping strategies](docs/additional/mapping_strategies.md)** and **[scoring methods](docs/additional/scoring_methods.md)**,
 plus the [usage documentation](docs/usage.md) and the
 [parameter documentation](https://nf-co.re/gwasgeneassociationtesting/parameters).
 

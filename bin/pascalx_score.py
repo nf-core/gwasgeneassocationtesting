@@ -7,7 +7,7 @@ ZSTAT is derived from P.
 Mapping mode scores exactly the .annot SNPs on the gene's chromosome: the gene body is
 not added (joint=False), and SNPs on other chromosomes (trans, from TOM or Hi-C) are
 left out because PascalX computes LD per chromosome. With --bim they are counted per
-gene in {out}.trans_snps.tsv (docs/scoring_methods.md). Only mapped SNPs that are in the
+gene in {out}.trans_snps.tsv (docs/additional/scoring_methods.md). Only mapped SNPs that are in the
 GWAS are passed to PascalX (it would drop the others itself, after reading their genotypes),
 which keeps the memory of large mappings down
 """

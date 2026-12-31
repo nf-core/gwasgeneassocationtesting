@@ -32,13 +32,13 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/). Its results ar
 
 ### Gene scores
 
-Every method writes the same columns as MAGMA's `.genes.out` (`GENE CHR START STOP NSNPS NPARAM N ZSTAT P`). Methods are therefore interchangeable downstream. Which genes each method scores is explained in [scoring_methods.md](scoring_methods.md#which-genes-each-method-scores).
+Every method writes the same columns as MAGMA's `.genes.out` (`GENE CHR START STOP NSNPS NPARAM N ZSTAT P`). Methods are therefore interchangeable downstream. Which genes each method scores is explained in [scoring_methods.md](additional/scoring_methods.md#which-genes-each-method-scores).
 
 | Directory | Contents |
 |---|---|
 | `magma/` | `magma_<id>.genes.out` and `magma_analyses_manifest.csv`. One row per analysis, with trait, GWAS, N, mapping id and mapping parameters; this is the key to all ids |
-| `mean_snp_pvalue/` | `baseline-<method>_<id>.genes.out` for each method of `--baseline_methods` (`meanchi2`, `fisher`, `minp`, `meanp`; same `<id>` as the MAGMA analysis). No LD correction, for comparison only ([scoring_methods.md](scoring_methods.md)) |
-| `pascalx/` | `pascalx_<id>.genes.out` (same `<id>` as the MAGMA analysis); `pascalx_<id>.trans_snps.tsv` (`GENE`, `NSNPS_MAPPED`, `NSNPS_TRANS`) for genes whose mapped SNPs include SNPs on another chromosome, which PascalX leaves out ([scoring_methods.md](scoring_methods.md#pascalx-scores-cis-snps-only-code-review-c2-2026-11-16)) |
+| `mean_snp_pvalue/` | `baseline-<method>_<id>.genes.out` for each method of `--baseline_methods` (`meanchi2`, `fisher`, `minp`, `meanp`; same `<id>` as the MAGMA analysis). No LD correction, for comparison only ([scoring_methods.md](additional/scoring_methods.md)) |
+| `pascalx/` | `pascalx_<id>.genes.out` (same `<id>` as the MAGMA analysis); `pascalx_<id>.trans_snps.tsv` (`GENE`, `NSNPS_MAPPED`, `NSNPS_TRANS`) for genes whose mapped SNPs include SNPs on another chromosome, which PascalX leaves out ([scoring_methods.md](additional/scoring_methods.md#pascalx-scores-cis-snps-only-code-review-c2-2026-11-16)) |
 | `mbat_combo_gwas_converter/` | `ma_<id>.ma` (GCTA COJO input of MBAT_COMBO, one per GWAS × sample size) |
 | `mbat_combo/`, `fastbat/`, `mbat/` | Original MBAT_COMBO output, in the folder of each reported tool (`--run_mbat_combo`, `--run_fastbat`, `--run_mbat`) and named after it (`mbat_combo_<id>.*`, `fastbat_<id>.*`, `mbat_<id>.*`). One MBAT_COMBO task computes all three tools, so these copies are the same file: `.gene.assoc.mbat` (all three p-values P_fastBAT, P_mBAT, P_mBATcombo with Chisq_fastBAT, Chisq_mBAT, No.SNPs, No.Eigenvalues, TopSNP) and `.gene_status.tsv` (every gene that was not scored, with `Status` skipped / failed and the reason) |
 | `mbat_combo_output_converter/` | `mbat_combo_<id>.genes.out` (P = P_mBATcombo), `fastbat_<id>.genes.out` (P = P_fastBAT), `mbat_<id>.genes.out` (P = P_mBAT): the MAGMA layout, one file per reported tool |
@@ -46,7 +46,7 @@ Every method writes the same columns as MAGMA's `.genes.out` (`GENE CHR START ST
 
 Meta rows (several GWAS) get their results from GENE_META (`magma --meta` over the per-GWAS results of the method), in the directory of the method, next to the single-GWAS results (baselines in `mean_snp_pvalue/`).
 
-`NSNPS` / `NPARAM` do not mean the same in every method ([scoring_methods.md](scoring_methods.md#which-genes-each-method-scores)); compare methods on `ZSTAT` / `P`.
+`NSNPS` / `NPARAM` do not mean the same in every method ([scoring_methods.md](additional/scoring_methods.md#which-genes-each-method-scores)); compare methods on `ZSTAT` / `P`.
 
 ### Interactive report data
 

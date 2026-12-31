@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """WGCNA TOM from an expression matrix -> gene pairs with TOM >= threshold
 
-PyWGCNA port of nMAGMA's Calcu_TOM_extract_signifgenepairs.R (validated, see docs/validation.md):
+PyWGCNA port of nMAGMA's Calcu_TOM_extract_signifgenepairs.R (validated, see docs/additional/validation.md):
 variance filter -> goodSamplesGenes -> outlier cut -> |cor|^beta -> TOM -> pairs
 Gene ids stay as in the matrix; snp2gene_tom.py maps symbols to Ensembl ids
 """

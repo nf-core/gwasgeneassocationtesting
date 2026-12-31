@@ -1,6 +1,6 @@
 # Open work
 
-Planned work that is not done yet, with the decisions and facts already settled. The open validation steps are in [validation.md](validation.md#still-open).
+Planned work that is not done yet, with the decisions and facts already settled. The open validation steps are in [validation.md](additional/validation.md#still-open).
 
 ## Containers for PascalX and mBAT-combo (Apptainer)
 
@@ -30,14 +30,14 @@ Planned work that is not done yet, with the decisions and facts already settled.
 
 - Where the `.sif` files live: a shared cluster path or the work directory.
 - **Licences** (checked 2026-11-13; not legal advice). Clarify these before a public or nf-core release:
-  - ✅ **mBAT.combo R code** (resolved 2026-11-13). `bin/mbat_combo_fork.R` contained `ACATO`, `mbat_SVD` and `allele_flip_gwas_beta` copied verbatim from Share-AL-work/mBAT.combo, whose repo has **no licence**. They are replaced by `bin/mbat_combo.py`, written from the mathematics of the mBAT-combo paper (Li et al., Am J Hum Genet 2023) and the ACAT formula, not translated from the authors' functions; the R file is removed from `bin/`. Validation genome-wide on five PGC2 tasks: [validation.md](validation.md#python-mbat-driver-clean-room-replacement-of-the-r-code). The other options (asking the authors for a licence, GCTA 1.95.4 `--mBAT-set-list`) are no longer needed.
+  - ✅ **mBAT.combo R code** (resolved 2026-11-13). `bin/mbat_combo_fork.R` contained `ACATO`, `mbat_SVD` and `allele_flip_gwas_beta` copied verbatim from Share-AL-work/mBAT.combo, whose repo has **no licence**. They are replaced by `bin/mbat_combo.py`, written from the mathematics of the mBAT-combo paper (Li et al., Am J Hum Genet 2023) and the ACAT formula, not translated from the authors' functions; the R file is removed from `bin/`. Validation genome-wide on five PGC2 tasks: [validation.md](additional/validation.md#python-mbat-driver-clean-room-replacement-of-the-r-code). The other options (asking the authors for a licence, GCTA 1.95.4 `--mBAT-set-list`) are no longer needed.
   - **MAGMA:** `bin/magma` is tracked in git (since the first commit). MAGMA is free for academic use, but whether its licence allows redistribution has not been checked. Before going public, remove it from the repo **and from the history**, and let users install MAGMA themselves.
   - **PascalX:** the bundled `assets/pascalx-79ecec6.tar.gz` contains a `LICENSE`: **AGPLv3**. The earlier note "no explicit LICENSE" was wrong. Shipping it is allowed if the licence stays with it and our modification (the rsID patch applied by PASCALX_COMPILE) is marked and published. The MIT pipeline only calls PascalX as a separate program.
-  - ✅ **GCTA** (resolved 2026-11-14): the source is GPLv3 (parts LGPL), the binaries are MIT. The pipeline no longer uses GCTA at all: fastBAT is computed in `bin/mbat_combo.py`, written from the fastBAT paper and black-box tests of the binaries, without reading or translating GCTA's fastBAT code ([pascalx_mbat_combo_internals.md](pascalx_mbat_combo_internals.md#how-fastbat-was-reimplemented-licence-black-box-tests)). GCTA binaries are used only in the validation under `results_manual_test/`. Do not commit the 1.95.4 zip (100 MB, in the repo root, untracked).
+  - ✅ **GCTA** (resolved 2026-11-14): the source is GPLv3 (parts LGPL), the binaries are MIT. The pipeline no longer uses GCTA at all: fastBAT is computed in `bin/mbat_combo.py`, written from the fastBAT paper and black-box tests of the binaries, without reading or translating GCTA's fastBAT code ([pascalx_mbat_combo_internals.md](additional/pascalx_mbat_combo_internals.md#how-fastbat-was-reimplemented-licence-black-box-tests)). GCTA binaries are used only in the validation under `results_manual_test/`. Do not commit the 1.95.4 zip (100 MB, in the repo root, untracked).
 
 ## Faster BUILD_REPORT_DATA
 
-It is a single task of about 1 hour at the very end of a run (see [resources_and_troubleshooting.md](resources_and_troubleshooting.md)). It is the next candidate for shortening the wall time.
+It is a single task of about 1 hour at the very end of a run (see [resources_and_troubleshooting.md](additional/resources_and_troubleshooting.md)). It is the next candidate for shortening the wall time.
 
 **Where the time goes** (analysed 2026-11-14, `results_mbat_combo` run of 2026-11-12, task `7e/c73cb9`: 231 score files, 28 mappings, 9 GB `.annot`, 18 source pickles, 3 GWAS, `--snp-lists`; phases from output file times):
 
