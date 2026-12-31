@@ -483,24 +483,64 @@ def validateInputParameters() {
 //
 // Generate methods description for MultiQC
 //
-def toolCitationText() {
-    def citation_text = [
-            "Tools used in the workflow included:",
-            "MAGMA (de Leeuw et al. 2015),",
-            "MultiQC (Ewels et al. 2016)",
-            "."
-        ].join(' ').trim()
+// The tools of CITATIONS.md that this run used. Scoring tools follow their run_* switch;
+// the mapping tools depend on the samplesheet columns, which are not known here, so they
+// are always listed (mapping: true) under their own "depending on the mappings" sentence.
+def doiLink(d) {
+    return "doi: <a href='https://doi.org/${d}'>${d}</a>"
+}
 
-    return citation_text
+def toolReferences() {
+    def mbat_combo = params.run_mbat_combo as boolean
+    def vegas2     = params.run_vegas2 as boolean
+    return [
+        [use: true, cite: "MAGMA (de Leeuw et al. 2015)",
+            ref: "de Leeuw, C. A., Mooij, J. M., Heskes, T., & Posthuma, D. (2015). MAGMA: Generalized gene-set analysis of GWAS data. PLOS Computational Biology, 11(4), e1004219. ${doiLink('10.1371/journal.pcbi.1004219')}"],
+        [use: params.run_pascalx as boolean, cite: "PascalX (Krefl et al. 2023)",
+            ref: "Krefl, D., Brandulas Cammarata, A., & Bergmann, S. (2023). PascalX: a Python library for GWAS gene and pathway enrichment tests. Bioinformatics, 39(5), btad296. ${doiLink('10.1093/bioinformatics/btad296')}"],
+        [use: mbat_combo || params.run_fastbat, cite: "fastBAT (Bakshi et al. 2016)",
+            ref: "Bakshi, A., Zhu, Z., Vinkhuyzen, A. A. E., Hill, W. D., McRae, A. F., Visscher, P. M., & Yang, J. (2016). Fast set-based association analysis using summary data from GWAS identifies novel gene loci for human complex traits. Scientific Reports, 6, 32894. ${doiLink('10.1038/srep32894')}"],
+        [use: mbat_combo || params.run_mbat, cite: "mBAT-combo (Li et al. 2023)",
+            ref: "Li, A., Liu, S., Bakshi, A., Jiang, L., Chen, W., Zheng, Z., Sullivan, P. F., Visscher, P. M., Wray, N. R., Yang, J., & Zeng, J. (2023). mBAT-combo: A more powerful test to detect gene-trait associations from GWAS data. American Journal of Human Genetics, 110(1), 30–43. ${doiLink('10.1016/j.ajhg.2022.12.006')}"],
+        [use: mbat_combo, cite: "ACAT (Liu et al. 2019)",
+            ref: "Liu, Y., Chen, S., Li, Z., Morrison, A. C., Boerwinkle, E., & Lin, X. (2019). ACAT: A fast and powerful p value combination method for rare-variant analysis in sequencing studies. American Journal of Human Genetics, 104(3), 410–421. ${doiLink('10.1016/j.ajhg.2019.01.002')}"],
+        [use: vegas2, cite: "VEGAS2 (Mishra & Macgregor 2015)",
+            ref: "Mishra, A., & Macgregor, S. (2015). VEGAS2: Software for more flexible gene-based testing. Twin Research and Human Genetics, 18(1), 86–91. ${doiLink('10.1017/thg.2014.79')}"],
+        [use: vegas2, cite: "corpcor (Schäfer & Strimmer 2005)",
+            ref: "Schäfer, J., & Strimmer, K. (2005). A shrinkage approach to large-scale covariance matrix estimation and implications for functional genomics. Statistical Applications in Genetics and Molecular Biology, 4, Article32. ${doiLink('10.2202/1544-6115.1175')}"],
+        [use: vegas2, cite: "mvtnorm (Genz & Bretz 2009)",
+            ref: "Genz, A., & Bretz, F. (2009). Computation of Multivariate Normal and t Probabilities. Lecture Notes in Statistics, 195. Springer. ${doiLink('10.1007/978-3-642-01689-9')}"],
+        [use: params.run_pascalx || vegas2, cite: "PLINK (Chang et al. 2015)",
+            ref: "Chang, C. C., Chow, C. C., Tellier, L. C., Vattikuti, S., Purcell, S. M., & Lee, J. J. (2015). Second-generation PLINK: rising to the challenge of larger and richer datasets. GigaScience, 4, 7. ${doiLink('10.1186/s13742-015-0047-8')}"],
+        [use: true, cite: "NumPy (Harris et al. 2020)",
+            ref: "Harris, C. R., Millman, K. J., van der Walt, S. J., Gommers, R., Virtanen, P., Cournapeau, D., et al. (2020). Array programming with NumPy. Nature, 585(7825), 357–362. ${doiLink('10.1038/s41586-020-2649-2')}"],
+        [use: true, cite: "SciPy (Virtanen et al. 2020)",
+            ref: "Virtanen, P., Gommers, R., Oliphant, T. E., Haberland, M., Reddy, T., Cournapeau, D., et al. (2020). SciPy 1.0: fundamental algorithms for scientific computing in Python. Nature Methods, 17(3), 261–272. ${doiLink('10.1038/s41592-019-0686-2')}"],
+        [use: true, cite: "pandas (McKinney 2010)",
+            ref: "McKinney, W. (2010). Data structures for statistical computing in Python. Proceedings of the 9th Python in Science Conference, 56–61. ${doiLink('10.25080/Majora-92bf1922-00a')}"],
+        [use: true, cite: "MultiQC (Ewels et al. 2016)",
+            ref: "Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics, 32(19), 3047–3048. ${doiLink('10.1093/bioinformatics/btw354')}"],
+        [use: true, mapping: true, cite: "H-MAGMA (Sey et al. 2020) for Hi-C mapping",
+            ref: "Sey, N. Y. A., Hu, B., Mah, W., Fauni, H., McAfee, J. C., Rajarajan, P., Brennand, K. J., Akbarian, S., & Won, H. (2020). A computational tool (H-MAGMA) for improved prediction of brain-disorder risk genes by incorporating brain chromatin interaction profiles. Nature Neuroscience, 23(4), 583–593. ${doiLink('10.1038/s41593-020-0603-0')}"],
+        [use: true, mapping: true, cite: "cooler (Abdennur & Mirny 2020) for .cool/.mcool Hi-C files",
+            ref: "Abdennur, N., & Mirny, L. A. (2020). Cooler: scalable storage for Hi-C data and other genomically labeled arrays. Bioinformatics, 36(1), 311–316. ${doiLink('10.1093/bioinformatics/btz540')}"],
+        [use: true, mapping: true, cite: "nMAGMA (Yang et al. 2021) for eQTL and co-expression (TOM) mapping",
+            ref: "Yang, A., Chen, J., & Zhao, X.-M. (2021). nMAGMA: a network-enhanced method for inferring risk genes from GWAS summary statistics and its application to schizophrenia. Briefings in Bioinformatics, 22(4), bbaa298. ${doiLink('10.1093/bib/bbaa298')}"],
+        [use: true, mapping: true, cite: "PyWGCNA (Rezaie et al. 2023)",
+            ref: "Rezaie, N., Reese, F., & Mortazavi, A. (2023). PyWGCNA: a Python package for weighted gene co-expression network analysis. Bioinformatics, 39(7), btad415. ${doiLink('10.1093/bioinformatics/btad415')}"],
+    ].findAll { t -> t.use }
+}
+
+def toolCitationText() {
+    def tools    = toolReferences()
+    def scoring  = tools.findAll { t -> !t.mapping }.collect { t -> t.cite }
+    def mappings = tools.findAll { t -> t.mapping }.collect { t -> t.cite }
+    return "Tools used in the workflow included: ${scoring.join(', ')}. " +
+        "Depending on the SNP-to-gene mappings in the samplesheet, the workflow also used ${mappings.join(', ')}."
 }
 
 def toolBibliographyText() {
-    def reference_text = [
-            "<li>de Leeuw, C.A., Mooij, J.M., Heskes, T., & Posthuma, D. (2015). MAGMA: Generalized Gene-Set Analysis of GWAS Data. PLOS Computational Biology, 11(4), e1004219. doi: <a href=\'https://doi.org/10.1371/journal.pcbi.1004219\'>10.1371/journal.pcbi.1004219</a></li>",
-            "<li>Ewels, P., Magnusson, M., Lundin, S., & Käller, M. (2016). MultiQC: summarize analysis results for multiple tools and samples in a single report. Bioinformatics, 32(19), 3047–3048. doi: <a href=\'https://doi.org/10.1093/bioinformatics/btw354\'>10.1093/bioinformatics/btw354</a></li>"
-        ].join(' ').trim()
-
-    return reference_text
+    return toolReferences().collect { t -> "<li>${t.ref}</li>" }.join(' ')
 }
 
 def methodsDescriptionText(mqc_methods_yaml) {

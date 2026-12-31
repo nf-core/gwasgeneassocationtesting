@@ -3,7 +3,8 @@ description: "Suggested text and references to use when describing pipeline usag
 section_name: "nf-core/gwasgeneassociationtesting Methods Description"
 section_href: "https://github.com/nf-core/gwasgeneassociationtesting"
 plot_type: "html"
-## TODO nf-core: Update the HTML below to your preferred methods description, e.g. add publication citation for this pipeline
+## The tool citations and bibliography come from toolReferences() in
+## subworkflows/local/utils_nfcore_gwasgeneassociationtesting_pipeline/main.nf; keep them in step with CITATIONS.md.
 ## You inject any metadata in the Nextflow '${workflow}' object
 data: |
   <h4>Methods</h4>
