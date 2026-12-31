@@ -20,8 +20,9 @@ Legend used in this file:
 | mBAT-combo | `--run_mbat_combo` (**off**) | ACAT(P_fastBAT, P_mBAT) | raw GWAS with beta/SE | PLINK panel (`bfile_prefix`) |
 | fastBAT | `--run_fastbat` (**off**) | sum of the SNP χ², null distribution from the LD eigenvalues (LD pruned at r² > 0.9), exact p value | as mBAT-combo | as mBAT-combo |
 | mBAT | `--run_mbat` (**off**) | z-scores projected on the top LD principal components (90 % of the variance), χ² with k df | as mBAT-combo | as mBAT-combo |
+| VEGAS2 | `--run_vegas2` (**off**) | sum of the SNP χ² of all SNPs in the window (vegas2v2 `-top 100`), p value from simulations under the panel LD (up to 10⁶ by default) | SNP + P (VEGAS2_GWAS_CONVERTER) | PLINK panel (`bfile_prefix`), reduced to the GWAS SNPs |
 
-Every method scores the same merged `.annot` of a row, so the methods are compared on identical SNP sets. PascalX does this only in its default `mapping` mode.
+Every method except VEGAS2 scores the same merged `.annot` of a row, so the methods are compared on identical SNP sets. PascalX does this only in its default `mapping` mode. VEGAS2 builds its own gene windows from the GTF (see [VEGAS2](#vegas2) below).
 
 At least one method must be on, otherwise the pipeline stops (`FATAL: At least one gene-scoring method must be enabled`).
 
@@ -36,14 +37,25 @@ At least one method must be on, otherwise the pipeline stops (`FATAL: At least o
 - **Gene set:** the same genes as mBAT-combo (see below).
 - **Recommendation:** optional. They are useful to see which part drives an mBAT-combo hit. fastBAT will largely duplicate PascalX and MAGMA.
 
+### VEGAS2
+
+- **What it is:** the published VEGAS2 script (`bin/vegas2v2`, Perl and R, GPLv3), run as it is. Its default test sums the χ² of all SNPs in the gene's window and gets the p value from simulations of the SNP statistics under the LD of the panel.
+- **Which rows:** only **window-only** rows (positional mapping without eQTL, Hi-C or TOM), with a **symmetric** window. vegas2v2 ignores strand and takes one window for both sides, so the pipeline passes `pos_window_up` as `-upper` and `-lower`. A window-only row with `pos_window_up` ≠ `pos_window_down` stops the run (`FATAL: Row '…': --run_vegas2 scores a symmetric window`). Other rows are skipped by VEGAS2 and scored by the other methods as usual.
+- **Own gene sets:** VEGAS2 does not read the merged `.annot`. VEGAS2_MAPPING_CONVERTER writes its gene list (`-glist`) from the GTF: genes on chr 1–22 with at least one GWAS SNP within ±window. The row's `score_genes` list applies as for the other methods. With the same window the SNP sets match MAGMA's positional mapping, but they are not taken from it.
+- **Reduced panel:** vegas2v2 calls PLINK once per gene on the panel it is given. VEGAS2_MAPPING_CONVERTER therefore cuts the panel down to the GWAS SNPs first; with the full 1000G panel (~25 M variants) every call would re-read the whole `.bim`.
+- **Output:** VEGAS2_OUTPUT_CONVERTER writes `vegas2_<id>.genes.out` with P from VEGAS2, `ZSTAT = -qnorm(P)` and `NSNPS = NPARAM` = the SNPs in the window; the original output stays in `vegas2/`. VEGAS2 results go into GENE_META (meta rows) and the report like every other method.
+- **Recommendation:** optional. It is a slow, simulation-based reference for the positional rows; it uses only the p values, not the direction of the effects.
+
 ```mermaid
 flowchart LR
     RAW(["Raw GWAS"]) --> NRM["MAGMA_PASCALX_BASELINE_GWAS_CONVERTER"] --> NORM[/"SNP · P"/]
     RAW --> MA["mbat_combo_gwas_converter.py<br/>(beta · SE · freq)"]
+    RAW --> VG["VEGAS2_GWAS_CONVERTER<br/>(SNP · P)"]
     MAP["Mappings → SNP2GENE_MERGE"] --> ANNOT[/".annot<br/>gene → SNP set"/]
     NORM & ANNOT --> MAGMA & BASE["Baselines"] & PX["PascalX"]
     MA & ANNOT --> MB["mbat_combo.py<br/>fastBAT · mBAT · ACAT"]
-    MAGMA & BASE & PX & MB --> OUT[/"*.genes.out"/] --> META["GENE_META<br/>(meta rows)"] & REP["Report"]
+    VG & GTF[/"GTF + window"/] --> VEGAS2["vegas2v2<br/>(window-only rows)"]
+    MAGMA & BASE & PX & MB & VEGAS2 --> OUT[/"*.genes.out"/] --> META["GENE_META<br/>(meta rows)"] & REP["Report"]
 ```
 
 ## Requirements per method
@@ -54,6 +66,7 @@ flowchart LR
 | Baselines | – | `--baseline_methods 'meanchi2,fisher,minp'`. Each method runs as its own tool (`baseline-<method>`). |
 | PascalX | `--bfile_prefix` | Nothing to install by hand. PASCALX_COMPILE builds the bundled PascalX v0.0.5 (`assets/pascalx-79ecec6.tar.gz`) in the module's conda environment. It applies the patch for non-rsID SNP ids along the way, because without it PascalX imports 0 SNPs. The panel is converted once (PASCALX_REFPANEL_CONVERTER) or reused from `--pascalx_refpanel_dir`. `docs/pascalx_env_setup.sh` is only the old manual route. |
 | mBAT-combo, fastBAT, mBAT | Raw GWAS with effect allele, other allele, beta (or OR) and SE; Python (numpy, scipy, pandas; module conda environments); `--bfile_prefix` | Columns are found by header name. `ma_*_col` are only fallbacks for headers that are not recognised, and they apply to every GWAS in the run. A missing allele frequency is taken from the panel. Since 2026-11-14 neither GCTA nor PLINK is needed. |
+| VEGAS2 | `--bfile_prefix`; window-only rows with `pos_window_up` = `pos_window_down` | Nothing to install by hand: `vegas2v2` is bundled in `bin/`, and Perl, R (corpcor, mvtnorm) and PLINK 1.9 come from the module's conda environment. The VEGAS2 task uses the `process_xhigh` and `process_long` labels. |
 
 ## Parameters and recommendations
 
@@ -67,6 +80,10 @@ flowchart LR
 | `--mbat_prop` | 0.9 | **Recommended:** 0.9 (the default of the mBAT authors). |
 | `--mbat_ambiguous_maf` | 0.4 | **Recommended:** 0.4. Palindromic (A/T, C/G) SNPs with a GWAS or panel MAF above this are dropped from fastBAT / mBAT / mBAT-combo (see [palindromic SNPs](#palindromic-snps-in-fastbat-and-mbat)). 0.5 keeps all, 0 drops all palindromic SNPs. |
 | `--mbat_max_failed_fraction` | 0.01 | **Recommended:** 0.01. MBAT_COMBO stops when more than this share of the scorable genes fails with an error (see [failed genes](#failed-genes-in-mbat_combo)). |
+| `--vegas_memory_per_run_gb` | 16 | **Recommended:** 16. VEGAS2 tests the chromosomes in parallel inside one task, task memory / this value at a time (at most one per CPU). Lower it to run more chromosomes at once; raise it when many genes need the second pass (see [genes that do not fit in memory](#vegas2-genes-that-do-not-fit-in-memory)). |
+| `--vegas_max_snps` | 0 (all) | Optional, for quick tests only: passes only the first N GWAS SNPs to VEGAS2. |
+
+Further vegas2v2 options (e.g. `-top 10` for a top-10 % test, or `-max` for more simulations) can be set through `ext.args` of VEGAS2 in a `-c` config. `-chr` and `-genelist` are set by the pipeline and must not be passed.
 
 `--mbat_fastbat_max_entries` (fastBAT chunk size for GCTA) was removed on 2026-11-14 together with GCTA. The fastBAT pruning cutoff is `mbat_combo.py --fastbat-r2` (default 0.9, as GCTA); it is not a pipeline parameter, but can be changed through `ext.args` of MBAT_COMBO in a `-c` config.
 
@@ -95,18 +112,19 @@ The benchmark data:
 
 ## Which genes each method scores
 
-The methods do **not** score the same genes. All of them start from the same `.annot`, but each applies its own filters:
+The methods do **not** score the same genes. All of them except VEGAS2 start from the same `.annot`, but each applies its own filters:
 
-| A gene is missing when … | MAGMA | PascalX | mBAT |
-|---|---|---|---|
-| none of its SNPs is in GWAS ∩ panel | yes | yes | yes |
-| it is not in `gene_annotation.tsv` (chrX, MT, PAR; autosomes only) | – | yes | yes |
-| all of its SNPs have MAF < `pascalx_maf` | – | yes | – |
-| all of its SNPs differ in allele frequency between GWAS and panel by > 0.2 | – | – | yes |
-| all of its SNPs fail the allele check, are palindromic with MAF > `mbat_ambiguous_maf`, have missing genotypes or are monomorphic in the panel | – | – | yes |
-| all of its mapped SNPs lie on another chromosome than the gene (trans, from TOM or Hi-C) | – | yes | – |
+| A gene is missing when … | MAGMA | PascalX | mBAT | VEGAS2 |
+|---|---|---|---|---|
+| none of its SNPs is in GWAS ∩ panel | yes | yes | yes | yes |
+| it is not in `gene_annotation.tsv` (chrX, MT, PAR; autosomes only) | – | yes | yes | yes (chr 1–22 of the GTF) |
+| all of its SNPs have MAF < `pascalx_maf` | – | yes | – | – |
+| all of its SNPs differ in allele frequency between GWAS and panel by > 0.2 | – | – | yes | – |
+| all of its SNPs fail the allele check, are palindromic with MAF > `mbat_ambiguous_maf`, have missing genotypes or are monomorphic in the panel | – | – | yes | – |
+| all of its mapped SNPs lie on another chromosome than the gene (trans, from TOM or Hi-C) | – | yes | – | – |
+| its simulations do not fit in the task memory | – | – | – | yes ([details](#vegas2-genes-that-do-not-fit-in-memory)) |
 
-fastBAT and mBAT (`--run_fastbat`, `--run_mbat`) score exactly the genes of mBAT-combo; the column "mBAT" stands for all three.
+fastBAT and mBAT (`--run_fastbat`, `--run_mbat`) score exactly the genes of mBAT-combo; the column "mBAT" stands for all three. VEGAS2 scores window-only rows only, so for eQTL, Hi-C or TOM rows it has no genes at all.
 
 **Compared with GCTA's own `--mBAT-combo`**, the pipeline also scores genes with only 1 SNP and genes with more than 10,000 SNPs. GCTA 1.94.1 skips both in its window mode. Until 2026-11-14 the pipeline lost sets with more than 20,000 SNPs (GCTA 1.94.1 `--fastBAT` ignored them: 17 Hi-C+eQTL+TOM Cortex genes); since fastBAT is computed in `mbat_combo.py`, sets of any size are scored. The mBAT part is equivalent to GCTA ([validation.md](validation.md#mbat-against-gctas-native---mbat-combo)); P_fastBAT now uses an exact p value instead of GCTA's saddlepoint approximation ([validation.md](validation.md#fastbat-in-python-clean-room-replacement-of-gcta---fastbat)).
 
@@ -115,7 +133,8 @@ SNPs that are monomorphic in the panel are dropped by mBAT before the LD step. O
 **`NSNPS` / `NPARAM` are not the same quantity in every method** (code review L4, documented 2026-11-16, values
 unchanged): MAGMA writes its SNP count and the number of PCs it kept; PascalX the SNPs it used and `NPARAM = 0`
 (no such value); mBAT-combo, fastBAT and mBAT write in both columns the usable SNPs **before** the fastBAT pruning
-(No.SNPs; the pruned count and No.Eigenvalues are only in `mbat_combo_<id>.gene.assoc.mbat`); GENE_META turns 0 into 1.
+(No.SNPs; the pruned count and No.Eigenvalues are only in `mbat_combo_<id>.gene.assoc.mbat`); VEGAS2 writes its
+nSNPs (the panel SNPs in the window) in both columns; GENE_META turns 0 into 1.
 Compare methods on Z / p, not on these columns.
 
 ### PascalX scores cis SNPs only (code review C2, 2026-11-16)
@@ -174,6 +193,14 @@ Gene counts in the SCZ/T2D run of 2026-11-12:
 - **mBAT**: 5–25 fewer genes for positional mappings and up to about 200 fewer for TOM mappings. For PGC2_eQTL_TOM_Hippocampus, 174 of the 195 missing genes are not in the annotation. They have many SNPs (median 116) because TOM gave them the SNPs of their co-expression partner.
 
 **Recommendation:** compare methods only on the **gene intersection**. That applies to correlations and to hit counts against reference lists such as SZDB. Otherwise MAGMA gains an advantage just because it scores more genes.
+
+### VEGAS2: genes that do not fit in memory
+
+vegas2v2 draws all simulations of a gene as one matrix (simulations × SNPs). A gene with ~2,000 SNPs that needs 10⁶ simulations takes ~50 GB. When such a run is killed, vegas2v2 only loses that gene and still exits 0, so the VEGAS2 task checks the output itself:
+
+1. **Pass 1:** the chromosomes run in parallel, as many as the task memory allows (`--vegas_memory_per_run_gb` each, at most one per CPU), largest chromosome first.
+2. **Pass 2:** genes whose run was killed are run again one at a time, each with the whole task memory, and added to their chromosome's output.
+3. **Still too large:** genes killed in pass 2 as well are listed in `vegas2/<id>.vegas2.failed_genes.tsv` (`CHR`, `GENE`, `START`, `STOP`, `NSNPS_WINDOW`) with a warning, and the task succeeds without them. A retry on the same memory would fail the same way. More memory for VEGAS2 (its label or `resourceLimits`) lets more of them through.
 
 ## How well the methods agree
 

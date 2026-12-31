@@ -10,7 +10,7 @@ The pipeline takes GWAS summary statistics and computes gene-level association s
 
 1. it converts the GWAS files into the input format of each scoring tool;
 2. it assigns SNPs to genes with one or more mappings (positional, eQTL, Hi-C, TOM);
-3. it scores the genes with one or more methods (MAGMA, PascalX, mBAT-combo, baselines);
+3. it scores the genes with one or more methods (MAGMA, PascalX, mBAT-combo, VEGAS2, baselines);
 4. it compares everything in an interactive report (MultiQC only records software versions and parameters).
 
 The pipeline is meant to work with little effort. Every adjustable value has a sensible default, and only the points under **Required** have to be provided.
@@ -59,6 +59,7 @@ On the exbio cluster, `custom_nextflow.config` sets the reference paths. It also
 | TOM mapping | `eqtl_tissue_file` in the same row; either `tom_expression_file` or `tom_pairs_file`, not both |
 | PascalX | `--run_pascalx` (the pipeline builds PascalX itself); for `--pascalx_gpu`, a CUDA node |
 | mBAT-combo, fastBAT, mBAT | `--run_mbat_combo`, `--run_fastbat`, `--run_mbat` (any combination; one MBAT_COMBO task computes all three); a raw GWAS with effect allele, other allele, beta (or OR), SE and p |
+| VEGAS2 | `--run_vegas2`; scores only window-only rows (no eQTL, Hi-C or TOM), and in those `pos_window_up` must equal `pos_window_down`, otherwise the run stops. Other rows are left to the other methods ([details](additional/scoring_methods.md#vegas2)) |
 | Meta-analysis (several GWAS per row) | MAGMA (GENE_META uses `magma --meta`) |
 
 ### Recommended
@@ -129,7 +130,8 @@ Rows that are exact duplicates only produce a warning and run once. Further chec
 - a meta row lists the same GWAS file twice (it would count the study twice);
 - only one of `pos_window_up` / `pos_window_down` is set;
 - the row has no mapping at all (no window, no eQTL file, no Hi-C file);
-- a TOM row has no eQTL file, or sets both `tom_expression_file` and `tom_pairs_file`.
+- a TOM row has no eQTL file, or sets both `tom_expression_file` and `tom_pairs_file`;
+- with `--run_vegas2` or `--pascalx_mode native`, a window-only row sets different `pos_window_up` and `pos_window_down` (both tools take one symmetric window).
 
 Settings without their mapping only **warn** and are ignored: `eqtl_pval_thresh` / `eqtl_tss_thresh` without `eqtl_tissue_file`, Hi-C settings without `hic_path`, `tom_threshold` / `tom_beta` without a TOM file or with a given `tom_pairs_file` (2026-11-16, code review M5 / H16; before, all of these were silently ignored or failed late in SNP2GENE_MERGE).
 
