@@ -377,7 +377,7 @@ Added on 2026-11-16 from the audit (part 1). Most are review expectations or too
 - **Parameter types:** nf-schema v2 changed how CLI values are typed ([nf-core blog](https://nf-co.re/blog/2026/parameter-types)).
   Schema validation is separate from how workflow code converts values, so a plugin bump does not restore the old
   truthiness of strings. This pipeline documents the `-params-file` workaround for boolean params
-  ([usage.md](usage.md)).
+  ([usage.md](../usage.md)).
 - **Accurate as written** (the audit says not to "correct" these): a missing RO-Crate is a MUST although the lint
   only warns; `meta.yml` is the real file name; `1.0.0dev` is a development version, not a malformed tag.
 

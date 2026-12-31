@@ -22,7 +22,7 @@ The documentation is split by topic. Each page marks what is **Required** (the s
 ## For contributors
 
 - [Contributing](CONTRIBUTING.md): nf-core contribution guidelines.
-- [nf-core specifications](nf_core_specifications.md): summary of the official nf-core specifications (MUST / SHOULD rules for pipelines, modules, subworkflows, configs, test data and reviews).
+- [nf-core specifications](additional/nf_core_specifications.md): summary of the official nf-core specifications (MUST / SHOULD rules for pipelines, modules, subworkflows, configs, test data and reviews).
 - New results from experiments, benchmarks or validations go into the page whose **topic** they belong to, with the date, the data set, the numbers and a recommendation. Do not create one page per experiment.
 
 You can find more about installing, configuring and running nf-core pipelines on the website: [https://nf-co.re](https://nf-co.re)

@@ -103,7 +103,7 @@ Since 2026-11-14 all three come from `bin/mbat_combo.py` (Python, numpy/scipy/pa
 | MBAT_COMBO (`modules/local/mbat_combo`) | `mbat_combo.py` | once per GWAS × mapping (id `mbat_combo_<hash>`) | `process_medium` + `process_long`; 8 CPUs and 32 GB × attempt in `conf/modules.config` | `<id>.gene.assoc.mbat`, `<id>.gene_status.tsv` → `mbat_combo/`, `fastbat/`, `mbat/` (one copy per reported tool, renamed `<tool>_<hash>.*`) |
 | MBAT_COMBO_OUTPUT_CONVERTER (`modules/local/mbat_combo_output_converter`) | `mbat_combo_output_converter.py` | once per MBAT_COMBO task and reported tool (`mbat_combo_`, `fastbat_`, `mbat_`) | `process_single` | `<id>.genes.out` → `mbat_combo_output_converter/` |
 
-Why it is split this way (decided 2026-11-14, from section 2.1 of [nf_core_specifications.md](../nf_core_specifications.md)):
+Why it is split this way (decided 2026-11-14, from section 2.1 of [nf_core_specifications.md](nf_core_specifications.md)):
 
 - **One module = one command.** The old MBAT_COMBO ran eight tools in one script block (mbat_combo_gwas_converter, GCTA `--freq`, fill-freq, set-list chunking, PLINK, GCTA fastBAT via `xargs`, the mBAT script, the converter). Now every module runs exactly one script.
 - **fastBAT and mBAT stay in one process.** Both need the same genotypes and LD of the set; splitting them would read the `.bed` and build the LD twice. The unit "one LD per set → three p values" is the right granularity.

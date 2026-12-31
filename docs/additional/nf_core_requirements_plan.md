@@ -1,7 +1,7 @@
 # nf-core requirements: gap analysis and plan
 
 Status of nf-core/gwasgeneassociationtesting against the official nf-core specifications, and the work needed to meet
-them. Checked on 2026-11-29 against the specifications copied from nf-co.re (`docs/nf_core_full_specifications.txt`)
+them. Checked on 2026-11-29 against the specifications copied from nf-co.re (`docs/additional/nf_core_full_specifications.txt`)
 and `nf-core pipelines lint` (nf-core/tools 4.2.2, run on a copy of the repository because lint rewrites files).
 A condensed summary of the specifications is in [nf_core_specifications.md](nf_core_specifications.md).
 
@@ -148,7 +148,7 @@ pinned tags on the containers that exist, one output channel per file type, stru
 - [ ] MIT licence header in the 22 own `bin/` files that lack one
 - [ ] Complete `CITATIONS.md`, the README credits and citations, and `manifest.contributors`
 - [ ] Move the extra documentation pages into `docs/usage/` or `docs/output/` and link them from `usage.md` / `output.md`
-- [ ] Delete `modules/local/summarize_gene_scores/`
+- [x] Delete `modules/local/summarize_gene_scores/`
 - [ ] Move cluster-specific files (`run_nftest.sh`, `custom_nextflow.config`, the micromamba block in
       `tests/nextflow.config`) out of the repository or into an nf-core/configs institutional profile
 - [ ] Regenerate the RO-Crate
