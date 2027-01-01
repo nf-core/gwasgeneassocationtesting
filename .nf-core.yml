@@ -13,6 +13,7 @@ lint:
     - docs/README.md
   template_strings:
     - report_app/gwasreport/plots.py
+    - docs/additional/nf_core_full_specifications.txt
 
 template:
   org: nf-core

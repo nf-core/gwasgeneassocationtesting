@@ -10,14 +10,14 @@ The documentation is split by topic. Each page marks what is **Required** (the s
 ## Methods
 
 - [Mapping strategies](additional/mapping_strategies.md): how SNPs are assigned to genes (positional, eQTL, Hi-C, TOM/nMAGMA), including the TOM soft-thresholding power.
-- [Scoring methods](additional/scoring_methods.md): MAGMA, PascalX, mBAT-combo and the baselines. Covers requirements and parameters, the PascalX MAF benchmark, why the methods score different genes, and how well they agree.
+- [Scoring methods](additional/scoring_methods.md): MAGMA, PascalX, mBAT-combo, VEGAS2 and the baselines. Covers requirements and parameters, the PascalX MAF benchmark, why the methods score different genes, and how well they agree.
 - [PascalX and mBAT-combo internals](additional/pascalx_mbat_combo_internals.md): how the two methods work step by step (incl. the own fastBAT/mBAT implementation and the mBAT module structure per the nf-core specification), with the reasons behind the speedups.
 
 ## Quality and operations
 
 - [Validation](additional/validation.md): what has been checked against the original tools, which changes alter results on purpose, and what is still open.
 - [Resources and troubleshooting](additional/resources_and_troubleshooting.md): run time and memory per step, the cluster configuration, and known problems with their fixes.
-- [Roadmap](roadmap.md): planned work (containers, faster report build).
+- [Roadmap](additional/roadmap.md): planned work (containers, faster report build).
 
 ## For contributors
 

@@ -21,7 +21,7 @@ Run `results_mbat_combo` of 2026-11-12:
 
 - **The expensive steps** were MBAT_COMBO and MAGMA in CPU time, and PascalX in memory.
 - **mBAT chain since 2026-11-14** (fastBAT in Python, no GCTA; measured by hand on the five PGC2 tasks, 8 CPUs): MBAT_COMBO 3–7 min and 4.7–12.7 GB per task (configured: 8 CPUs, 32 GB × attempt); MBAT_COMBO_GWAS_CONVERTER 12 min and 10.8 GB, once per GWAS (24 GB × attempt); MBAT_COMBO_OUTPUT_CONVERTER ~2 s. Details: [pascalx_mbat_combo_internals.md](pascalx_mbat_combo_internals.md#step-2--fastbat-mbat-and-acat-mbat_combo-mbat_combopy).
-- **The end of a run:** BUILD_REPORT_DATA is a single task that only starts once everything else is done, so its time adds directly to the wall time. Since 2026-11-14 it processes the mappings in parallel: 75 → 34 min on the same inputs, identical output ([roadmap.md](../roadmap.md#faster-build_report_data)).
+- **The end of a run:** BUILD_REPORT_DATA is a single task that only starts once everything else is done, so its time adds directly to the wall time. Since 2026-11-14 it processes the mappings in parallel: 75 → 34 min on the same inputs, identical output ([roadmap.md](roadmap.md#faster-build_report_data)).
 - **Resume:** Nextflow reuses a task when its script, input values and input files (path, size, modification time) are unchanged. Scripts in `bin/` are **not** part of the hash. After changing a `bin/` script, the module must change too (for example a comment), otherwise the old result is reused.
 
 ## Configuration on the cluster

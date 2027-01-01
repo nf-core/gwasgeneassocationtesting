@@ -2,7 +2,7 @@
 # NOTE: PascalX is not installable from conda/PyPI (it needs a C++ make build),
 # so this module is run against a prebuilt env supplied via custom_nextflow.config
 # (process.withName: 'PASCALX_REFPANEL_CONVERTER'  ->  conda = '<path to pascalx env>').
-# See docs/pascalx_env_setup.sh. The dependencies below document what that env
+# See docs/additional/pascalx_env_setup.sh. The dependencies below document what that env
 # must contain; this file is bypassed when the conda path override is set.
 channels:
   - conda-forge
@@ -18,4 +18,4 @@ dependencies:
   - tqdm
   - progressbar2
   - fastnumbers
-  # plus PascalX itself, installed from source (see docs/pascalx_env_setup.sh)
+  # plus PascalX itself, installed from source (see docs/additional/pascalx_env_setup.sh)
